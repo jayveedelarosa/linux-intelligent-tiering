@@ -1,0 +1,6 @@
+[Unit]
+Description=Run tier
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/tier run auto
