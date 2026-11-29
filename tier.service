@@ -1,6 +1,5 @@
 [Unit]
 Description=Run tier
-After=graphical-session.target
 
 [Service]
 Type=oneshot

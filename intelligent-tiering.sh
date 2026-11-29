@@ -86,6 +86,12 @@ display_tier_help() {
     echo "  ~/Pictures/Screenshots"
     echo "  ~/Downloads"
     echo ""
+    echo "Automatic runs:"
+    echo "  Runs daily at 12:00 AM. Missed runs happen after login or wake-up."
+    echo "  Check:   systemctl --user list-timers"
+    echo "  Pause:   systemctl --user stop tier.timer   (resumes at next login)"
+    echo "  Resume:  systemctl --user start tier.timer"
+    echo ""
     echo "Examples:"
     echo "  tier run --dry-run"
     echo "  tier status"
@@ -392,10 +398,30 @@ do_intelligent_tiering_helper() {
 
         if [[ $MOVED -gt 0 || $TRASHED -gt 0 || $FAILED -gt 0 ]]; then
             if [[ $FAILED -gt 0 ]]; then
-                notify-send -u critical -a 'Intelligent Tiering' -i dialog-warning -t 5000 "$bucket_name" "$MOVED moved, $TRASHED trashed, $FAILED failed"
+                local urgency="critical"
+                local icon="dialog-warning"
             else
-                notify-send -u normal -a 'Intelligent Tiering' -i emblem-default -t 5000 "$bucket_name" "$MOVED moved, $TRASHED trashed, $FAILED failed"
+                local urgency="normal"
+                local icon="emblem-default"
             fi
+
+            local try=0
+            while true; do
+                notify-send -u "$urgency" -a 'Intelligent Tiering' -i "$icon" -t 5000 "$bucket_name" "$MOVED moved, $TRASHED trashed, $FAILED failed"
+                local status=$?
+
+                if [[ $status -eq 0 ]]; then
+                    break
+                else
+                    try=$(($try + 1))
+
+                    if [[ $try -eq 5 ]]; then
+                        break
+                    fi
+
+                    sleep 3
+                    fi
+            done
         fi
     fi
 
