@@ -102,6 +102,7 @@ display_tier_help() {
     echo "Notes:"
     echo "  <path> must be a full path inside one of the buckets."
     echo "  Tip: drag a file from the Files app into Terminal to paste its path."
+    echo "  Or right-click files in Files > Scripts > Tier to lock, unlock, retrieve, or trash."
     echo "  Logs: <bucket>/Tiers/logs/"
     echo "  Locked items can't be moved or trashed. Unlock them first."
 }
